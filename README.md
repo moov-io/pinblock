@@ -176,7 +176,7 @@ Format  : Format 0 (ISO-0)
 
 ### Validation
 
-`Encode` accepts only decimal digits in the PIN and the PAN. A PIN must have 4 to 12 digits; OEM-1 is different, because it truncates a PIN that is longer than 12 digits, as the format defines. `Decode` checks the block's structure (format nibble, PIN length 4 to 12, decimal PIN digits and, for the ISO formats, the fill each one defines) and returns an error for a malformed block, which is also what a block decrypted under the wrong key looks like. PIN blocks are returned as upper-case hex; `Decode` accepts either case.
+`Encode` accepts only decimal digits in the PIN and the PAN. A PIN must have 4 to 12 digits. ECI-2 keeps the first 4 digits, and ECI-3 and VISA-2 keep the first 6, as those formats define. `Decode` checks the block's structure (format nibble, PIN length 4 to 12, decimal PIN digits and, for the ISO formats, the fill each one defines) and returns an error for a malformed block, which is also what a block decrypted under the wrong key looks like. PIN blocks are returned as upper-case hex; `Decode` accepts either case.
 
 `Decode` cannot tell a block that was enciphered under a different key from a malformed block, because a block deciphered under the wrong key is random data. Use a key check value or other information if you must know which key was used.
 

@@ -154,7 +154,9 @@ func NewANSIX98() Format {
 //
 //	The OEM-1 PIN block format is equivalent to the PIN block formats that Diebold, Docutel, and NCR define.
 //	The OEM-1 PIN block format supports a PIN from 4 to 12 digits in length.
-//	A PIN that is longer than 12 digits is truncated on the right.
+//	The Diebold, Docutel and NCR definitions truncate a PIN that is longer
+//	than 12 digits on the right. Encode does not truncate: it returns an
+//	error for a PIN that is longer than 12 digits.
 func NewOEM1() Format {
 	return &oemObject{
 		format: "Diebold, Docutel, NCR",
