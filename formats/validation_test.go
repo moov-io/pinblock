@@ -105,9 +105,10 @@ func TestDecode_ChecksStructure(t *testing.T) {
 }
 
 // ISO 9564-1 allows 4 to 12 PIN digits; ISO-1 and ISO-2 refuse a longer PIN
-// rather than truncating it, as the other ISO formats already did.
+// rather than truncating it, as the other ISO formats already did. OEM-1 also
+// refuses a longer PIN rather than truncating it.
 func TestISO1AndISO2_RefuseLongPIN(t *testing.T) {
-	for _, f := range []formats.Format{formats.NewISO1(), formats.NewISO2(), formats.NewECI4()} {
+	for _, f := range []formats.Format{formats.NewISO1(), formats.NewISO2(), formats.NewECI4(), formats.NewOEM1()} {
 		_, err := f.Encode("1234567890123", "")
 		require.ErrorContains(t, err, "pin length must be between 4 and 12 digits")
 		_, err = f.Encode("123", "")

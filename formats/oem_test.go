@@ -66,3 +66,25 @@ func TestOEM1(t *testing.T) {
 		requireDebugNote(t, out.String(), "decode", "Diebold, Docutel, NCR")
 	})
 }
+
+func TestOEM1_PINLength(t *testing.T) {
+	oem := formats.NewOEM1()
+
+	for _, pin := range []string{"1234567890123", "1234567890123456", "12345678901234567890"} {
+		pinBlock, err := oem.Encode(pin, "")
+		require.EqualError(t, err, "pin length must be between 4 and 12 digits", pin)
+		require.Empty(t, pinBlock)
+	}
+
+	_, err := oem.Encode("123", "")
+	require.EqualError(t, err, "pin length must be between 4 and 12 digits")
+
+	// 4 and 12 digits are the limits.
+	for _, pin := range []string{"1234", "123456789012"} {
+		pinBlock, err := oem.Encode(pin, "")
+		require.NoError(t, err)
+		decoded, err := oem.Decode(pinBlock, "")
+		require.NoError(t, err)
+		require.Equal(t, pin, decoded)
+	}
+}

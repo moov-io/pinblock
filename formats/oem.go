@@ -17,16 +17,16 @@ type oemObject struct {
 }
 
 // Encode returns the 16-character PIN block for pin. account is not used. A
-// PIN longer than 12 digits is truncated on the right, as the format defines.
-// See Format.
+// PIN shorter than 4 digits or longer than 12 digits is an error. The OEM-1
+// definitions (Diebold, Docutel, NCR) truncate a longer PIN on the right, but
+// this package does not change a PIN silently. See Format.
 func (i *oemObject) Encode(pin, _ string) (string, error) {
-	if len(pin) < 4 {
+	if len(pin) < 4 || len(pin) > 12 {
 		return "", fmt.Errorf("pin length must be between 4 and 12 digits")
 	}
 	if err := checkDigits(pin, "pin"); err != nil {
 		return "", err
 	}
-	pin = pin[:min(len(pin), 12)]
 
 	nibbles := make([]byte, fieldNibbles)
 	defer wipe(nibbles)
