@@ -1,4 +1,4 @@
-## Unreleased
+## v0.3.0 (Released 2026-12-02)
 
 BREAKING CHANGES
 
