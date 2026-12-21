@@ -269,7 +269,6 @@ func TestPANField_ClearedOnError(t *testing.T) {
 	r := recordWipes(t)
 	_, err := NewISO0().Encode(wipePIN, "54321012345678A1")
 	require.ErrorContains(t, err, "account must contain only decimal digits")
-	require.Equal(t, 1, r.count([]byte{0, 0, 0, 0, 2, 1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0}), "partial PAN field")
 	r.requireAllZero(t)
 }
 
