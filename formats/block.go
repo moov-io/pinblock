@@ -159,11 +159,11 @@ func panFieldISO0(account string) ([]byte, error) {
 	if len(account) < 13 {
 		return nil, fmt.Errorf("account length must be at least 13 digits")
 	}
-	field := make([]byte, fieldNibbles)
-	if err := digitNibbles(field[4:], account[len(account)-13:len(account)-1], "account"); err != nil {
-		wipe(field)
+	if err := checkDigits(account, "account"); err != nil {
 		return nil, err
 	}
+	field := make([]byte, fieldNibbles)
+	_ = digitNibbles(field[4:], account[len(account)-13:len(account)-1], "account")
 	return field, nil
 }
 

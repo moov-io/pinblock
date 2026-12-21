@@ -1,3 +1,9 @@
+## Unreleased
+
+BREAKING CHANGES
+
+- formats: ISO-0, ISO-3, ANSI X9.8, ECI-1, VISA-1 and VISA-4 `Encode` and `Decode` now return an error when `account` has a character that is not a decimal digit anywhere in it. Before this change, only the 12 digits used in the PAN field were checked, so a value such as `ab5432101234567891` was accepted. A numeric `account` gives the same result as before.
+
 ## v0.3.0 (Released 2026-12-02)
 
 BREAKING CHANGES

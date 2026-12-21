@@ -44,6 +44,22 @@ func TestEncode_RejectsNonDecimalPAN(t *testing.T) {
 	}
 }
 
+func TestPANFormats_RejectNonDecimalUnusedPANDigits(t *testing.T) {
+	pinBlockFormats := map[string]formats.Format{
+		"ISO-0": formats.NewISO0(), "ISO-3": formats.NewISO3(), "ANSI": formats.NewANSIX98(),
+		"ECI-1": formats.NewECI1(), "VISA-1": formats.NewVISA1(), "VISA-4": formats.NewVISA4(),
+	}
+	for name, f := range pinBlockFormats {
+		pinBlock := mustEncode(t, f)
+		for _, account := range []string{"ab5432101234567891", " 5432101234567891", "543210123456789x", "5432 01234567891"} {
+			_, err := f.Encode(testPIN, account)
+			require.ErrorContains(t, err, "account must contain only decimal digits", "%s %q", name, account)
+			_, err = f.Decode(pinBlock, account)
+			require.ErrorContains(t, err, "account must contain only decimal digits", "%s %q", name, account)
+		}
+	}
+}
+
 func mustEncode(t *testing.T, f formats.Format) string {
 	t.Helper()
 	pinBlock, err := f.Encode(testPIN, testAccount)
