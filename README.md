@@ -195,7 +195,7 @@ func main() {
 	if _, err := iso0.Encode("1234", "5432101234567891"); err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(out.String())
+	fmt.Print(out.String())
 }
 ```
 
