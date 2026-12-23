@@ -122,24 +122,38 @@ ISO-0 and ISO-3 use the 12 rightmost digits of the PAN, without the check digit,
 
 An ISO-4 pin block is enciphered with an AES key. `encryption.NewAesECB` gives a `formats.Cipher` for a 16, 24 or 32-byte key:
 ```go
-key, err := hex.DecodeString("00112233445566778899AABBCCDDEEFF")
-if err != nil {
-	log.Fatal(err)
-}
-cipher, err := encryption.NewAesECB(key)
-if err != nil {
-	log.Fatal(err)
-}
+package main
 
-iso4 := formats.NewISO4(cipher)
+import (
+	"encoding/hex"
+	"fmt"
+	"log"
 
-pinBlock, err := iso4.Encode("1234", "432198765432109870")
-if err != nil {
-	log.Fatal(err)
-}
-pin, err := iso4.Decode(pinBlock, "432198765432109870")
-if err != nil {
-	log.Fatal(err)
+	"github.com/moov-io/pinblock/encryption"
+	"github.com/moov-io/pinblock/formats"
+)
+
+func main() {
+	key, err := hex.DecodeString("00112233445566778899AABBCCDDEEFF")
+	if err != nil {
+		log.Fatal(err)
+	}
+	cipher, err := encryption.NewAesECB(key)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	iso4 := formats.NewISO4(cipher)
+
+	pinBlock, err := iso4.Encode("1234", "432198765432109870")
+	if err != nil {
+		log.Fatal(err)
+	}
+	pin, err := iso4.Decode(pinBlock, "432198765432109870")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(len(pinBlock), pin) // 32 1234
 }
 ```
 The ISO-4 block contains random fill, so `Encode` gives a different block each time.
@@ -156,15 +170,33 @@ This package does not include a TDES cipher. The `formats.Cipher` interface has 
 
 `formats.NewFormatter(name)` returns a `Format` by name, for example `"ISO-0"`, `"ISO-3"`, `"ANSI"`, `"ECI1"` or `"VISA1"`. See [its godoc](https://pkg.go.dev/github.com/moov-io/pinblock/formats#NewFormatter) for all the names. Use `NewISO4` with a cipher for ISO-4. Do not use `NewFormatter` for ISO-4.
 
+OEM-1 is the name of the format. `NewFormatter` accepts it as `"OEM1"`, with no hyphen.
+
+The `formats` package exports sentinel errors, for example `ErrCipherRequired`, `ErrUnsupportedFormat` and `ErrInvalidPINBlock`. Use `errors.Is` to test for them. For example, `errors.Is(err, formats.ErrCipherRequired)` is true when `NewFormatter` gets `"ISO-4"`.
+
 ### Debug output
 
 `SetDebugWriter()` writes a short note after each successful operation, naming the operation and the format. It never writes the PIN, the PAN, the PIN length, the fill or any PIN block.
-```
-		iso0 := formats.NewISO0()
-		out := bytes.NewBuffer([]byte{})
-		iso0.SetDebugWriter(out)
-		pinBlock, err := iso0.Encode("1234", "5432101234567891")
-		fmt.Println(out.String())
+```go
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"log"
+
+	"github.com/moov-io/pinblock/formats"
+)
+
+func main() {
+	iso0 := formats.NewISO0()
+	out := bytes.NewBuffer([]byte{})
+	iso0.SetDebugWriter(out)
+	if _, err := iso0.Encode("1234", "5432101234567891"); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(out.String())
+}
 ```
 
 Expected output:

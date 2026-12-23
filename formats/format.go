@@ -128,7 +128,7 @@ func NewISO2() Format {
 	return &iso1Object{format: "Format 2 (ISO-2)", version: 0x2}
 }
 
-// ISO 9564-1: 2002 Format 3.
+// NewISO3 returns ISO 9564-1 Format 3.
 //
 //	Format 3 is the same as format 0, except that the “fill” digits are random values from 10 to 15,
 //	and the first nibble (which identifies the block format) has the value 3.
